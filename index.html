@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gim Edukasi Matematika: Membaca Tabel Daftar Harga - SLBN 2 Jeneponto</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Font Family Settings -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .font-game {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+        /* Custom Touch-safe Drag Elements */
+        .draggable-item {
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            z-index: 50;
+        }
+        .drop-zone {
+            transition: all 0.2s ease;
+        }
+        .drop-zone.highlight {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.15);
+            transform: scale(1.02);
+        }
+        /* Glassmorphism visual elements */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+        }
+        .glass-header {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+        }
+        /* Hide scrollbars for clean UI on Touchscreens */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between items-center bg-slate-950 text-slate-100">
+
+    <!-- TOP NAVIGATION BAR / AUDIO TOGGLE -->
+    <header class="w-full h-16 glass-header border-b border-slate-800 px-4 md:px-8 flex justify-between items-center z-40 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-500/30">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <div>
+                <h1 class="font-game text-xl md:text-2xl font-bold tracking-wide text-amber-400">PASAR BELANJA PINTAR</h1>
+                <p class="text-xs text-slate-400 hidden sm:block">Membaca Tabel Daftar Harga & Simulasi Jual Beli</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button id="muteBtn" onclick="toggleMute()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-2 rounded-xl transition font-semibold text-sm shadow-md">
+                <span id="muteIcon">🔊</span>
+                <span id="muteText" class="hidden sm:inline">Suara Aktif</span>
+            </button>
+            <!-- Tombol Fullscreen Layar Penuh -->
+            <button id="fullscreenBtn" onclick="toggleFullScreen()" class="flex items-center gap-2 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold border border-amber-400 px-3 py-2 rounded-xl transition text-sm shadow-md" title="Layar Penuh">
+                <span id="fsIcon">⛶</span>
+                <span id="fsText" class="hidden md:inline">Layar Penuh</span>
+            </button>
+            <button onclick="showScreen('page-dashboard')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 p-2 rounded-xl transition shadow-md" title="Menu Utama">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 00-1 1m-6 0h6"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER (16:9 ASPECT RATIO FIT AREA) -->
+    <main class="flex-1 w-full max-w-7xl p-2 sm:p-4 md:p-6 flex items-center justify-center overflow-hidden">
+        
+        <!-- 1. HALAMAN LOGIN / IDENTITAS -->
+        <section id="page-login" class="screen-page w-full h-full flex flex-col items-center justify-center text-center p-4">
+            <div class="glass-card p-6 sm:p-10 rounded-3xl max-w-md w-full border border-indigo-500/30 shadow-2xl shadow-indigo-950/50 flex flex-col items-center">
+                <div class="w-20 h-20 bg-amber-500/20 border-2 border-amber-400 rounded-full flex items-center justify-center mb-4 text-4xl shadow-inner">
+                    🌟
+                </div>
+                <h2 class="font-game text-2xl sm:text-3xl font-bold text-amber-400 mb-1">Selamat Datang!</h2>
+                <p class="text-slate-300 text-xs sm:text-sm mb-6">SLB Negeri 2 Jeneponto - Kelas XII / SMALB</p>
+
+                <div class="w-full text-left space-y-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1 uppercase tracking-wider">Nama Peserta Didik</label>
+                        <input type="text" id="inputNama" placeholder="Ketik namamu di sini..." class="w-full px-4 py-3 bg-slate-900 border-2 border-slate-700 rounded-xl text-amber-300 placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-semibold text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1 uppercase tracking-wider">Kelas / No. Absen</label>
+                        <input type="text" id="inputKelas" placeholder="Contoh: XII-F / 02" class="w-full px-4 py-3 bg-slate-900 border-2 border-slate-700 rounded-xl text-amber-300 placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-semibold text-lg">
+                    </div>
+                </div>
+
+                <button onclick="submitLogin()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-game text-xl py-4 rounded-2xl shadow-lg shadow-emerald-900/50 transform active:scale-95 transition flex items-center justify-center gap-2 border border-emerald-300/40">
+                    <span>MASUK KE GAME</span>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. DASHBOARD MENU UTAMA -->
+        <section id="page-dashboard" class="screen-page hidden w-full h-full flex flex-col items-center justify-center text-center p-4">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl max-w-2xl w-full border border-slate-700 shadow-2xl flex flex-col items-center">
+                <div class="bg-indigo-900/50 border border-indigo-500/30 px-6 py-2 rounded-full mb-4">
+                    <h3 id="welcomeText" class="text-indigo-300 font-semibold text-base sm:text-lg">Selamat Datang, Pemain!</h3>
+                </div>
+                <h2 class="font-game text-3xl sm:text-4xl text-amber-400 font-bold mb-6 tracking-wide">MENU UTAMA</h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mb-2">
+                    <button onclick="startGame()" class="sm:col-span-2 bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 font-game text-2xl py-5 rounded-2xl shadow-xl shadow-emerald-950/50 transform active:scale-95 transition flex items-center justify-center gap-3 border-2 border-amber-200">
+                        <span class="text-3xl">🚀</span>
+                        <span class="font-bold tracking-wider">MULAI BERMAIN</span>
+                    </button>
+
+                    <button onclick="showScreen('page-cp-tp')" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 p-4 rounded-2xl transition flex items-center justify-start gap-3 active:scale-95">
+                        <span class="text-2xl">🎯</span>
+                        <div class="text-left">
+                            <div class="font-bold text-sm">Pendahuluan</div>
+                            <div class="text-xs text-slate-400">Capaian & Tujuan (CP-TP)</div>
+                        </div>
+                    </button>
+
+                    <button onclick="showScreen('page-petunjuk')" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 p-4 rounded-2xl transition flex items-center justify-start gap-3 active:scale-95">
+                        <span class="text-2xl">🎮</span>
+                        <div class="text-left">
+                            <div class="font-bold text-sm">Petunjuk Permainan</div>
+                            <div class="text-xs text-slate-400">Cara Bermain Kinestetik</div>
+                        </div>
+                    </button>
+
+                    <button onclick="showScreen('page-materi')" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 p-4 rounded-2xl transition flex items-center justify-start gap-3 active:scale-95">
+                        <span class="text-2xl">📚</span>
+                        <div class="text-left">
+                            <div class="font-bold text-sm">Materi Pembelajaran</div>
+                            <div class="text-xs text-slate-400">Kebiasaan Sehat & SDA</div>
+                        </div>
+                    </button>
+
+                    <button onclick="showScreen('page-pengembang')" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 p-4 rounded-2xl transition flex items-center justify-start gap-3 active:scale-95">
+                        <span class="text-2xl">👩‍🏫</span>
+                        <div class="text-left">
+                            <div class="font-bold text-sm">Info Pengembang</div>
+                            <div class="text-xs text-slate-400">Profil Ibu Guru Wirayanti</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3A. PENDAHULUAN (CP & TP) -->
+        <section id="page-cp-tp" class="screen-page hidden w-full h-full flex flex-col items-center justify-center p-4 overflow-y-auto">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl max-w-3xl w-full border border-slate-700 shadow-2xl text-left">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-700">
+                    <span class="text-3xl">🎯</span>
+                    <h2 class="font-game text-2xl sm:text-3xl text-amber-400 font-bold">Pendahuluan (CP & TP)</h2>
+                </div>
+
+                <div class="space-y-4 text-slate-200 text-sm sm:text-base leading-relaxed">
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-indigo-500/30">
+                        <h4 class="font-bold text-indigo-400 text-xs uppercase tracking-wider mb-1">Mata Pelajaran & Jenjang:</h4>
+                        <p class="font-semibold text-amber-300">Matematika - SMALB Kelas XII / Fase F (Kekhususan Tunarungu / Grahita)</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-indigo-500/30">
+                        <h4 class="font-bold text-indigo-400 text-xs uppercase tracking-wider mb-1">Capaian Pembelajaran (CP):</h4>
+                        <p>Membaca tabel daftar harga/barang yang berkaitan dengan proses jual beli.</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-emerald-500/30">
+                        <h4 class="font-bold text-emerald-400 text-xs uppercase tracking-wider mb-1">Tujuan Pembelajaran (TP):</h4>
+                        <p class="mb-1">1. Mengidentifikasi elemen utama dalam tabel daftar harga/barang menggunakan bahasa isyarat dan visual.</p>
+                        <p class="mb-1">2. Membaca dan menghitung total harga barang sederhana dalam konteks jual beli.</p>
+                        <p>3. Menerapkan pengetahuan tabel untuk memilih barang berdasarkan anggaran terbatas secara interaktif.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="showScreen('page-dashboard')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl transition flex items-center gap-2">
+                        <span>Kembali ke Menu</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3B. PETUNJUK PERMAINAN -->
+        <section id="page-petunjuk" class="screen-page hidden w-full h-full flex flex-col items-center justify-center p-4">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl max-w-3xl w-full border border-slate-700 shadow-2xl text-left">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-700">
+                    <span class="text-3xl">🎮</span>
+                    <h2 class="font-game text-2xl sm:text-3xl text-amber-400 font-bold">Petunjuk Permainan</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 flex flex-col items-center text-center">
+                        <div class="text-4xl mb-2">📊</div>
+                        <h4 class="font-bold text-amber-300 text-sm mb-1">1. Cermati Tabel Harga</h4>
+                        <p class="text-xs text-slate-300">Lihat tabel harga barang pasar di sisi kiri arena permainan.</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 flex flex-col items-center text-center">
+                        <div class="text-4xl mb-2">👆 / 🖱️</div>
+                        <h4 class="font-bold text-emerald-300 text-sm mb-1">2. Seret Label Harga</h4>
+                        <p class="text-xs text-slate-300">Tarik label harga yang sesuai ke kotak target di bawah gambar buah/sayur.</p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 flex flex-col items-center text-center">
+                        <div class="text-4xl mb-2">⭐</div>
+                        <h4 class="font-bold text-cyan-300 text-sm mb-1">3. Kumpulkan Bintang</h4>
+                        <p class="text-xs text-slate-300">Cocokkan semua harga dengan benar untuk mendapatkan skor dan bintang!</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex justify-end">
+                    <button onclick="showScreen('page-dashboard')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl transition">
+                        Kembali ke Menu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3C. MATERI PEMBELAJARAN -->
+        <section id="page-materi" class="screen-page hidden w-full h-full flex flex-col items-center justify-center p-4 overflow-y-auto">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl max-w-4xl w-full border border-slate-700 shadow-2xl text-left">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-700">
+                    <span class="text-3xl">📚</span>
+                    <h2 class="font-game text-2xl sm:text-3xl text-amber-400 font-bold">Materi: Tabel Daftar Harga Barang</h2>
+                </div>
+
+                <p class="text-slate-300 text-sm mb-4">Tabel daftar harga membantu pembeli mengetahui berapa harga setiap barang di pasar atau toko:</p>
+
+                <div class="bg-slate-900/90 p-4 rounded-2xl border border-amber-500/40 mb-6 overflow-x-auto">
+                    <h4 class="font-bold text-amber-300 text-sm mb-2 text-center uppercase tracking-wider">Contoh Tabel Daftar Harga Pasar Jeneponto</h4>
+                    <table class="w-full text-center border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-indigo-900/60 text-amber-300 border-b border-indigo-700">
+                                <th class="p-2 border border-slate-700">No</th>
+                                <th class="p-2 border border-slate-700">Gambar Barang</th>
+                                <th class="p-2 border border-slate-700">Nama Barang</th>
+                                <th class="p-2 border border-slate-700">Harga Satuan (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-slate-200">
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="p-2 border border-slate-700 font-bold">1</td>
+                                <td class="p-2 border border-slate-700 text-2xl">🍎</td>
+                                <td class="p-2 border border-slate-700 font-semibold">Apel Merah</td>
+                                <td class="p-2 border border-slate-700 text-emerald-400 font-bold">Rp 10.000</td>
+                            </tr>
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="p-2 border border-slate-700 font-bold">2</td>
+                                <td class="p-2 border border-slate-700 text-2xl">🍊</td>
+                                <td class="p-2 border border-slate-700 font-semibold">Jeruk Manis</td>
+                                <td class="p-2 border border-slate-700 text-emerald-400 font-bold">Rp 5.000</td>
+                            </tr>
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="p-2 border border-slate-700 font-bold">3</td>
+                                <td class="p-2 border border-slate-700 text-2xl">🍌</td>
+                                <td class="p-2 border border-slate-700 font-semibold">Pisang Kuning</td>
+                                <td class="p-2 border border-slate-700 text-emerald-400 font-bold">Rp 3.000</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/50">
+                                <td class="p-2 border border-slate-700 font-bold">4</td>
+                                <td class="p-2 border border-slate-700 text-2xl">🍅</td>
+                                <td class="p-2 border border-slate-700 font-semibold">Tomat Segar</td>
+                                <td class="p-2 border border-slate-700 text-emerald-400 font-bold">Rp 4.000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex justify-end">
+                    <button onclick="showScreen('page-dashboard')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl transition">
+                        Kembali ke Menu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D. INFO PENGEMBANG -->
+        <section id="page-pengembang" class="screen-page hidden w-full h-full flex flex-col items-center justify-center p-4">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl max-w-xl w-full border border-slate-700 shadow-2xl text-center">
+                <div class="w-24 h-24 bg-indigo-600/30 border-2 border-indigo-400 rounded-full flex items-center justify-center mx-auto mb-4 text-5xl shadow-lg">
+                    👩‍🏫
+                </div>
+                <h2 class="font-game text-2xl sm:text-3xl text-amber-400 font-bold mb-1">Informasi Pengembang</h2>
+                <p class="text-indigo-300 font-semibold text-base mb-6">Aplikasi Media Pembelajaran Interaktif SLB</p>
+
+                <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-700 text-left space-y-3 mb-6">
+                    <div class="flex justify-between border-b border-slate-800 pb-2">
+                        <span class="text-slate-400 text-sm">Nama Pengembang:</span>
+                        <span class="font-bold text-slate-100 text-sm">Wirayanti, S.Pd.,Gr</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-800 pb-2">
+                        <span class="text-slate-400 text-sm">Mata Pelajaran:</span>
+                        <span class="font-bold text-emerald-400 text-sm">Matematika SMALB</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400 text-sm">Instansi Sekolah:</span>
+                        <span class="font-bold text-amber-300 text-sm">SLB Negeri 2 Jeneponto</span>
+                    </div>
+                </div>
+
+                <button onclick="showScreen('page-dashboard')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl transition">
+                    Kembali ke Menu
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. GAME ARENA (ARENA TANTANGAN) -->
+        <section id="page-game" class="screen-page hidden w-full h-full flex flex-col justify-between p-2 sm:p-4">
+            
+            <!-- HUD HEADER -->
+            <div class="w-full bg-slate-900/90 border border-slate-700 rounded-2xl p-3 px-4 flex flex-wrap items-center justify-between gap-2 shadow-lg shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">👤</span>
+                    <div>
+                        <div id="hudPlayerName" class="font-bold text-amber-300 text-sm leading-none">Pemain</div>
+                        <div id="hudPlayerClass" class="text-xs text-slate-400">XII-F SMALB</div>
+                    </div>
+                </div>
+
+                <!-- Progress & Round -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 text-center">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Ronde</div>
+                        <div id="hudRound" class="font-bold text-emerald-400 text-sm">1 / 5</div>
+                    </div>
+                    
+                    <div class="bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 text-center">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Skor</div>
+                        <div id="hudScore" class="font-bold text-amber-400 text-sm">0</div>
+                    </div>
+
+                    <div id="hudStars" class="flex text-amber-400 text-lg">
+                        <span>⭐</span><span>⭐</span><span>⭐</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INSTRUCTION BAR -->
+            <div class="my-2 bg-indigo-950/80 border border-indigo-500/40 rounded-xl p-2 text-center shrink-0 shadow-md">
+                <p id="instructionText" class="text-sm sm:text-base font-semibold text-indigo-200">
+                    Baca Tabel Harga, lalu seret Label Harga ke kotak barang yang tepat!
+                </p>
+            </div>
+
+            <!-- GAME PLAY AREA (TABEL HARGA DI KIRI & AREA PENCERMATAN BARANG DI KANAN) -->
+            <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3 my-1 overflow-hidden">
+                
+                <!-- KIRI: TABEL REFERENSI HARGA -->
+                <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-3 flex flex-col justify-center shadow-inner overflow-y-auto">
+                    <h3 class="text-center font-bold text-amber-300 text-xs sm:text-sm uppercase tracking-wider mb-2">📋 Tabel Daftar Harga Pasar</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-indigo-950 text-slate-300 border-b border-indigo-700">
+                                    <th class="p-1.5 border border-slate-700">Barang</th>
+                                    <th class="p-1.5 border border-slate-700">Nama</th>
+                                    <th class="p-1.5 border border-slate-700">Harga</th>
+                                </tr>
+                            </thead>
+                            <tbody id="referenceTableBody" class="text-slate-200">
+                                <!-- Dynamic Reference Table Items -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- KANAN: TARGET DROP ZONES (BARANG & DROPPABLE PRICE TAGS) -->
+                <div class="md:col-span-2 flex flex-col justify-around gap-2">
+                    
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 text-center">
+                            Pasangkan Label Harga ke Kotak Barang:
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            
+                            <!-- Zone 1 -->
+                            <div data-item-id="1" class="drop-zone glass-card border-2 border-dashed border-slate-600 rounded-2xl p-2 h-32 sm:h-36 flex flex-col items-center justify-between relative shadow-inner">
+                                <div id="targetItemIcon1" class="text-3xl mt-1">🍎</div>
+                                <div id="targetItemName1" class="text-xs font-bold text-amber-300">Apel</div>
+                                <div class="drop-placeholder text-center text-slate-500 pointer-events-none mb-1">
+                                    <div class="text-[10px]">Tarik Harga di sini</div>
+                                </div>
+                                <div class="slotted-content w-full flex items-center justify-center"></div>
+                            </div>
+
+                            <!-- Zone 2 -->
+                            <div data-item-id="2" class="drop-zone glass-card border-2 border-dashed border-slate-600 rounded-2xl p-2 h-32 sm:h-36 flex flex-col items-center justify-between relative shadow-inner">
+                                <div id="targetItemIcon2" class="text-3xl mt-1">🍊</div>
+                                <div id="targetItemName2" class="text-xs font-bold text-amber-300">Jeruk</div>
+                                <div class="drop-placeholder text-center text-slate-500 pointer-events-none mb-1">
+                                    <div class="text-[10px]">Tarik Harga di sini</div>
+                                </div>
+                                <div class="slotted-content w-full flex items-center justify-center"></div>
+                            </div>
+
+                            <!-- Zone 3 -->
+                            <div data-item-id="3" class="drop-zone glass-card border-2 border-dashed border-slate-600 rounded-2xl p-2 h-32 sm:h-36 flex flex-col items-center justify-between relative shadow-inner">
+                                <div id="targetItemIcon3" class="text-3xl mt-1">🍌</div>
+                                <div id="targetItemName3" class="text-xs font-bold text-amber-300">Pisang</div>
+                                <div class="drop-placeholder text-center text-slate-500 pointer-events-none mb-1">
+                                    <div class="text-[10px]">Tarik Harga di sini</div>
+                                </div>
+                                <div class="slotted-content w-full flex items-center justify-center"></div>
+                            </div>
+
+                            <!-- Zone 4 -->
+                            <div data-item-id="4" class="drop-zone glass-card border-2 border-dashed border-slate-600 rounded-2xl p-2 h-32 sm:h-36 flex flex-col items-center justify-between relative shadow-inner">
+                                <div id="targetItemIcon4" class="text-3xl mt-1">🍅</div>
+                                <div id="targetItemName4" class="text-xs font-bold text-amber-300">Tomat</div>
+                                <div class="drop-placeholder text-center text-slate-500 pointer-events-none mb-1">
+                                    <div class="text-[10px]">Tarik Harga di sini</div>
+                                </div>
+                                <div class="slotted-content w-full flex items-center justify-center"></div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- DRAGGABLE PRICE TAGS POOL -->
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 text-center">
+                            Pilihan Label Harga (Seret ke Kotak):
+                        </div>
+                        <div id="dragItemsPool" class="grid grid-cols-2 sm:grid-cols-4 gap-2 min-h-[60px] p-2 bg-slate-900/60 border border-slate-800 rounded-2xl">
+                            <!-- Draggable price tags dynamically rendered here -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- FOOTER ACTION BUTTONS -->
+            <div class="w-full flex items-center justify-between gap-4 pt-2 border-t border-slate-800 shrink-0">
+                <button onclick="resetCurrentRound()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-2 active:scale-95 transition">
+                    🔄 Reset Pilihan
+                </button>
+
+                <button id="btnCheckAnswer" onclick="checkAnswers()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-game text-base sm:text-lg px-8 py-3 rounded-xl shadow-lg shadow-emerald-950/50 flex items-center gap-2 active:scale-95 transition border border-emerald-300/30">
+                    <span>PERIKSA JAWABAN</span>
+                    <span>✨</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- 5. FEEDBACK MODAL (POPUPS UNTUK JAWABAN BENAR/SALAH & SELEBRASI) -->
+        <div id="feedbackModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+            <div class="glass-card p-6 sm:p-8 rounded-3xl max-w-md w-full border border-slate-700 shadow-2xl text-center transform transition-all scale-95" id="modalCard">
+                <div id="modalIcon" class="text-6xl mb-3">🎉</div>
+                <h3 id="modalTitle" class="font-game text-2xl sm:text-3xl text-amber-400 font-bold mb-2">Luar Biasa!</h3>
+                <p id="modalMessage" class="text-slate-200 text-sm sm:text-base mb-6">Kamu telah membaca tabel harga dengan sangat akurat.</p>
+                
+                <button id="modalBtn" onclick="nextRoundOrFinish()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-game text-lg py-3.5 rounded-2xl shadow-lg active:scale-95 transition">
+                    Lanjutkan Ronde
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER INFORMASI -->
+    <footer class="w-full py-2 bg-slate-950 border-t border-slate-900 text-center text-[11px] text-slate-500 shrink-0">
+        Gim Edukasi Matematika Tabel Harga © 2026 Wirayanti, S.Pd.,Gr (SLBN 2 Jeneponto) - Khusus Layar Sentuh & Papan Interaktif
+    </footer>
+
+    <!-- JAVASCRIPT GAME LOGIC & WEB AUDIO SYNTHESIZER -->
+    <script>
+        /* ==========================================================================
+           FULLSCREEN TOGGLE FUNCTION
+           ========================================================================== */
+        function toggleFullScreen() {
+            playSound('click');
+            if (!document.fullscreenElement && !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                const elem = document.documentElement;
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    elem.msRequestFullscreen();
+                } else if (elem.mozRequestFullScreen) {
+                    elem.mozRequestFullScreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+                }
+                document.getElementById('fsIcon').innerText = '🗗';
+                document.getElementById('fsText').innerText = 'Keluar Penuh';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+                document.getElementById('fsIcon').innerText = '⛶';
+                document.getElementById('fsText').innerText = 'Layar Penuh';
+            }
+        }
+
+        /* Deteksi perubahan layar fullscreen melalui tombol ESC keyboard */
+        document.addEventListener('fullscreenchange', updateFSButton);
+        document.addEventListener('webkitfullscreenchange', updateFSButton);
+        document.addEventListener('mozfullscreenchange', updateFSButton);
+        document.addEventListener('MSFullscreenChange', updateFSButton);
+
+        function updateFSButton() {
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+            document.getElementById('fsIcon').innerText = isFS ? '🗗' : '⛶';
+            document.getElementById('fsText').innerText = isFS ? 'Keluar Penuh' : 'Layar Penuh';
+        }
+
+        /* ==========================================================================
+           1. AUDIO SYNTHESIZER (WEB AUDIO API INTERNAL)
+           ========================================================================== */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('muteIcon').innerText = isMuted ? '🔇' : '🔊';
+            document.getElementById('muteText').innerText = isMuted ? 'Suara Mati' : 'Suara Aktif';
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } else if (type === 'correct') {
+                const freqs = [523.25, 659.25, 783.99, 1046.50];
+                freqs.forEach((freq, index) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                    gain.gain.setValueAtTime(0.2, now + index * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + index * 0.08);
+                    osc.stop(now + index * 0.08 + 0.25);
+                });
+            } else if (type === 'wrong') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'victory') {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 880, 1046.50];
+                const durations = [0.12, 0.12, 0.12, 0.25, 0.12, 0.4];
+                let timeOffset = 0;
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + timeOffset);
+                    gain.gain.setValueAtTime(0.25, now + timeOffset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + timeOffset + durations[i]);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + timeOffset);
+                    osc.stop(now + timeOffset + durations[i]);
+                    timeOffset += durations[i];
+                });
+            }
+        }
+
+        /* ==========================================================================
+           2. DATA DUMMY MODUL MATEMATIKA (ITEMS & PRICING ROUNDS)
+           ========================================================================== */
+        const gameRoundsData = [
+            // Round 1
+            [
+                { id: 1, name: "Apel", icon: "🍎", price: "Rp 10.000" },
+                { id: 2, name: "Jeruk", icon: "🍊", price: "Rp 5.000" },
+                { id: 3, name: "Pisang", icon: "🍌", price: "Rp 3.000" },
+                { id: 4, name: "Tomat", icon: "🍅", price: "Rp 4.000" }
+            ],
+            // Round 2
+            [
+                { id: 1, name: "Apel", icon: "🍎", price: "Rp 12.000" },
+                { id: 2, name: "Jeruk", icon: "🍊", price: "Rp 6.000" },
+                { id: 3, name: "Pisang", icon: "🍌", price: "Rp 4.000" },
+                { id: 4, name: "Tomat", icon: "🍅", price: "Rp 5.000" }
+            ],
+            // Round 3
+            [
+                { id: 1, name: "Semangka", icon: "🍉", price: "Rp 15.000" },
+                { id: 2, name: "Melon", icon: "🍈", price: "Rp 20.000" },
+                { id: 3, name: "Anggur", icon: "🍇", price: "Rp 25.000" },
+                { id: 4, name: "Stroberi", icon: "🍓", price: "Rp 18.000" }
+            ],
+            // Round 4
+            [
+                { id: 1, name: "Wortel", icon: "🥕", price: "Rp 7.000" },
+                { id: 2, name: "Jagung", icon: "🌽", price: "Rp 8.000" },
+                { id: 3, name: "Terong", icon: "🍆", price: "Rp 5.000" },
+                { id: 4, name: "Cabai", icon: "🌶️", price: "Rp 10.000" }
+            ],
+            // Round 5
+            [
+                { id: 1, name: "Ikan", icon: "🐟", price: "Rp 30.000" },
+                { id: 2, name: "Ayam", icon: "🍗", price: "Rp 35.000" },
+                { id: 3, name: "Telur", icon: "🥚", price: "Rp 2.000" },
+                { id: 4, name: "Roti", icon: "🍞", price: "Rp 12.000" }
+            ]
+        ];
+
+        /* Game State Variables */
+        let playerData = { name: "Pemain", classInfo: "XII-F SMALB" };
+        let currentRound = 1;
+        const totalRounds = 5;
+        let score = 0;
+        let activeDraggedElement = null;
+
+        /* Navigation */
+        function showScreen(screenId) {
+            playSound('click');
+            document.querySelectorAll('.screen-page').forEach(page => page.classList.add('hidden'));
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+        }
+
+        function submitLogin() {
+            const nama = document.getElementById('inputNama').value.trim();
+            const kelas = document.getElementById('inputKelas').value.trim();
+
+            if (nama !== "") playerData.name = nama;
+            if (kelas !== "") playerData.classInfo = kelas;
+
+            document.getElementById('welcomeText').innerText = `Selamat Datang, ${playerData.name}!`;
+            document.getElementById('hudPlayerName').innerText = playerData.name;
+            document.getElementById('hudPlayerClass').innerText = playerData.classInfo;
+
+            showScreen('page-dashboard');
+        }
+
+        function startGame() {
+            currentRound = 1;
+            score = 0;
+            updateHUD();
+            setupRound();
+            showScreen('page-game');
+        }
+
+        function updateHUD() {
+            document.getElementById('hudRound').innerText = `${currentRound} / ${totalRounds}`;
+            document.getElementById('hudScore').innerText = score;
+        }
+
+        /* Setup Round & Render Target Boxes + Drag Pool */
+        function setupRound() {
+            const currentRoundItems = gameRoundsData[currentRound - 1];
+
+            // Render Reference Table (Tabel Referensi)
+            const refTable = document.getElementById('referenceTableBody');
+            refTable.innerHTML = '';
+            currentRoundItems.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-800';
+                tr.innerHTML = `
+                    <td class="p-1.5 border border-slate-700 text-lg">${item.icon}</td>
+                    <td class="p-1.5 border border-slate-700 font-semibold">${item.name}</td>
+                    <td class="p-1.5 border border-slate-700 text-emerald-400 font-bold">${item.price}</td>
+                `;
+                refTable.appendChild(tr);
+            });
+
+            // Update Target Drop Zones Items
+            currentRoundItems.forEach((item, index) => {
+                const idx = index + 1;
+                document.getElementById(`targetItemIcon${idx}`).innerText = item.icon;
+                document.getElementById(`targetItemName${idx}`).innerText = item.name;
+                
+                const dropZone = document.querySelector(`.drop-zone[data-item-id="${idx}"]`);
+                dropZone.setAttribute('data-correct-price', item.price);
+                dropZone.querySelector('.slotted-content').innerHTML = '';
+                dropZone.querySelector('.drop-placeholder').classList.remove('hidden');
+                dropZone.classList.remove('border-emerald-500', 'bg-emerald-950/30');
+            });
+
+            // Shuffle Price Tags Pool
+            const pool = document.getElementById('dragItemsPool');
+            pool.innerHTML = '';
+            const shuffledPrices = [...currentRoundItems].sort(() => Math.random() - 0.5);
+
+            shuffledPrices.forEach(item => {
+                const tag = document.createElement('div');
+                tag.className = 'draggable-item glass-card px-3 py-2 rounded-xl border border-emerald-500/50 flex items-center justify-center text-center select-none shadow-md hover:border-amber-400 cursor-grab active:cursor-grabbing';
+                tag.setAttribute('draggable', 'true');
+                tag.setAttribute('data-price-val', item.price);
+                tag.id = `tag-price-${Math.random().toString(36).substr(2, 4)}`;
+
+                tag.innerHTML = `<span class="pointer-events-none font-bold text-xs sm:text-sm text-emerald-300">${item.price}</span>`;
+
+                // HTML5 Drag Events
+                tag.addEventListener('dragstart', handleDragStart);
+                tag.addEventListener('dragend', handleDragEnd);
+
+                // Touch Drag Events
+                tag.addEventListener('touchstart', handleTouchStart, { passive: false });
+                tag.addEventListener('touchmove', handleTouchMove, { passive: false });
+                tag.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+                // Direct Tap Fallback
+                tag.addEventListener('click', handleCardTap);
+
+                pool.appendChild(tag);
+            });
+        }
+
+        // Mouse Drag Handlers
+        function handleDragStart(e) {
+            initAudio();
+            playSound('click');
+            e.dataTransfer.setData('text/plain', e.target.id);
+            e.target.classList.add('opacity-50');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('opacity-50');
+        }
+
+        // Drop Zone Handlers
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('highlight');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('highlight');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('highlight');
+                const id = e.dataTransfer.getData('text/plain');
+                const draggedTag = document.getElementById(id);
+                if (draggedTag) {
+                    placeCardInZone(draggedTag, zone);
+                }
+            });
+
+            zone.addEventListener('click', () => {
+                if (activeCardForTap) {
+                    placeCardInZone(activeCardForTap, zone);
+                    clearTapSelection();
+                }
+            });
+        });
+
+        function placeCardInZone(card, zone) {
+            playSound('click');
+            const slot = zone.querySelector('.slotted-content');
+            
+            if (slot.children.length > 0) {
+                const existingItem = slot.children[0];
+                document.getElementById('dragItemsPool').appendChild(existingItem);
+            }
+
+            slot.appendChild(card);
+            zone.querySelector('.drop-placeholder').classList.add('hidden');
+        }
+
+        /* Touch Controls */
+        let clonedTouchElement = null;
+
+        function handleTouchStart(e) {
+            initAudio();
+            const touch = e.touches[0];
+            const target = e.currentTarget;
+            activeDraggedElement = target;
+
+            clonedTouchElement = target.cloneNode(true);
+            clonedTouchElement.style.position = 'fixed';
+            clonedTouchElement.style.pointerEvents = 'none';
+            clonedTouchElement.style.zIndex = '1000';
+            clonedTouchElement.style.width = `${target.offsetWidth}px`;
+            clonedTouchElement.style.height = `${target.offsetHeight}px`;
+            clonedTouchElement.style.opacity = '0.9';
+            clonedTouchElement.style.left = `${touch.clientX - target.offsetWidth / 2}px`;
+            clonedTouchElement.style.top = `${touch.clientY - target.offsetHeight / 2}px`;
+
+            document.body.appendChild(clonedTouchElement);
+            target.classList.add('opacity-40');
+        }
+
+        function handleTouchMove(e) {
+            if (!clonedTouchElement) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+
+            clonedTouchElement.style.left = `${touch.clientX - clonedTouchElement.offsetWidth / 2}px`;
+            clonedTouchElement.style.top = `${touch.clientY - clonedTouchElement.offsetHeight / 2}px`;
+
+            const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('highlight'));
+            if (elemBelow) {
+                const dropZone = elemBelow.closest('.drop-zone');
+                if (dropZone) dropZone.classList.add('highlight');
+            }
+        }
+
+        function handleTouchEnd(e) {
+            if (!clonedTouchElement || !activeDraggedElement) return;
+
+            const touch = e.changedTouches[0];
+            const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+
+            if (clonedTouchElement.parentNode) {
+                clonedTouchElement.parentNode.removeChild(clonedTouchElement);
+            }
+            clonedTouchElement = null;
+            activeDraggedElement.classList.remove('opacity-40');
+
+            document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('highlight'));
+
+            if (elemBelow) {
+                const dropZone = elemBelow.closest('.drop-zone');
+                if (dropZone) {
+                    placeCardInZone(activeDraggedElement, dropZone);
+                }
+            }
+            activeDraggedElement = null;
+        }
+
+        /* Tap Accessibility Fallback */
+        let activeCardForTap = null;
+        function handleCardTap(e) {
+            const card = e.currentTarget;
+            if (activeCardForTap === card) {
+                clearTapSelection();
+                return;
+            }
+            clearTapSelection();
+            activeCardForTap = card;
+            card.classList.add('ring-4', 'ring-amber-400');
+        }
+
+        function clearTapSelection() {
+            if (activeCardForTap) {
+                activeCardForTap.classList.remove('ring-4', 'ring-amber-400');
+                activeCardForTap = null;
+            }
+        }
+
+        function resetCurrentRound() {
+            playSound('click');
+            setupRound();
+        }
+
+        /* Check Answers */
+        function checkAnswers() {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            let filledCount = 0;
+            let correctCount = 0;
+
+            dropZones.forEach(zone => {
+                const correctPrice = zone.getAttribute('data-correct-price');
+                const slot = zone.querySelector('.slotted-content');
+                
+                if (slot.children.length > 0) {
+                    filledCount++;
+                    const placedPrice = slot.children[0].getAttribute('data-price-val');
+                    if (correctPrice === placedPrice) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            if (filledCount < 4) {
+                playSound('wrong');
+                showModal('⚠️ Belum Lengkap', 'Silakan pasangkan harga untuk semua 4 barang terlebih dahulu!', 'Tutup');
+                return;
+            }
+
+            if (correctCount === 4) {
+                score += 20;
+                updateHUD();
+                playSound('correct');
+
+                if (currentRound < totalRounds) {
+                    showModal('🎉 Luar Biasa!', 'Hebat sekali! Kamu membaca tabel harga dan memasangkan semua harga dengan sangat akurat!', 'Lanjut Ronde Berikutnya');
+                } else {
+                    playSound('victory');
+                    showModal('🏆 Selamat Kemenangan!', `Luar biasa, ${playerData.name}! Kamu ahli membaca tabel harga pasar dengan skor akhir: ${score}!`, 'Main Lagi');
+                }
+            } else {
+                playSound('wrong');
+                showModal('💡 Belum Tepat', 'Ada harga yang belum cocok. Cermati kembali Tabel Daftar Harga di sebelah kiri ya!', 'Coba Lagi');
+            }
+        }
+
+        function showModal(title, message, btnText) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = message;
+            document.getElementById('modalBtn').innerText = btnText;
+
+            const modal = document.getElementById('feedbackModal');
+            modal.classList.remove('hidden');
+        }
+
+        function nextRoundOrFinish() {
+            playSound('click');
+            document.getElementById('feedbackModal').classList.add('hidden');
+
+            const titleText = document.getElementById('modalTitle').innerText;
+            if (titleText.includes('Selamat') || currentRound >= totalRounds) {
+                showScreen('page-dashboard');
+            } else if (titleText.includes('Luar Biasa')) {
+                currentRound++;
+                updateHUD();
+                setupRound();
+            }
+        }
+
+        window.addEventListener('pointerdown', () => {
+            initAudio();
+        }, { once: true });
+    </script>
+</body>
+</html>
+```[cite: 1]
